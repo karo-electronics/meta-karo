@@ -28,7 +28,9 @@ LIC_FILES_CHKSUM:append = " ${LIC_FILES_CHKSUM_MBEDTLS}"
 SRCREV_FORMAT:append = "_mbedtls"
 # ------------------------------------
 
+S = "${WORKDIR}/git"
 B = "${WORKDIR}/build"
+
 # Configure build dir for externalsrc class usage through devtool
 EXTERNALSRC_BUILD:pn-${PN} = "${WORKDIR}/build"
 
@@ -139,7 +141,6 @@ base_do_unpack:append () {
             os.symlink(tfasrc, s)
 }
 
-
 # Manage to export any specific setting for defined configs
 python tfaconfig_env () {
     import filecmp
@@ -169,7 +170,6 @@ do_compile[prefuncs] += "tfaconfig_env"
 do_compile[vardeps] += "${@bb.utils.contains('TF_A_CONFIG', 'usb', 'TF_A_CONFIG_usb', '', d)}"
 do_compile[vardeps] += "${@bb.utils.contains('TF_A_CONFIG', 'trusted', 'TF_A_CONFIG_trusted', '', d)}"
 do_compile[vardeps] += "${@bb.utils.contains('TF_A_CONFIG', 'optee', 'TF_A_CONFIG_optee', '', d)}"
-
 
 do_compile() {
     . ${T}/tfaconfig_env
@@ -296,5 +296,3 @@ do_deploy() {
     fi
 }
 addtask deploy before do_build after do_compile
-
-S = "${WORKDIR}/git"

@@ -18,7 +18,7 @@ UBOOT_BOARD_DIR:stm32mp2 = "board/karo/stm32mp2"
 
 require u-boot-karo.inc
 
-do_deploy:stm32mp1() {
+do_deploy:append:stm32mp1() {
     dt=${TF_A_DEVICETREE}
     # Create fip images
     i=0
@@ -85,7 +85,7 @@ do_deploy:stm32mp1() {
     done
 }
 
-do_deploy:stm32mp2() {
+do_deploy:append:stm32mp2() {
     dt=${TF_A_DEVICETREE}
     # Create fip images
     i=0
@@ -126,7 +126,6 @@ EOF
         ${B}/${config}/tools/mkimage -C none -A arm -T script -d ${DEPLOYDIR}/fastboot.cmd ${DEPLOYDIR}/fastboot.img
         break
     done
-    karo_deploy_fw_env
 }
 
 COMPATIBLE_MACHINE = "(txmp-.*|qsmp-.*)"

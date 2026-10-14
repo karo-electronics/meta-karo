@@ -6,7 +6,7 @@ DEPENDS:append = " \
 "
 
 require recipes-bsp/u-boot/u-boot.inc
-require conf/machine/include/${SOC_PREFIX}-overlays.inc
+require u-boot-karo-configure.inc
 inherit karo-u-boot-localversion
 
 FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}/env:${THISDIR}/${PN}/defconfigs:${THISDIR}/${PN}/cfg:"
@@ -82,134 +82,8 @@ EXTRA_OEMAKE:append = " V=0"
 do_deploy[depends] += "virtual/trusted-firmware-a:do_deploy"
 do_deploy[depends] += "${@bb.utils.contains('MACHINE_FEATURES', 'optee', 'optee-os:do_deploy', '', d)}"
 
-do_configure() {
-    if [ -n "${UBOOT_CONFIG}" ];then
-        i=0
-        for config in ${UBOOT_MACHINE};do
-            i=$(expr $i + 1)
-            j=0
-            for type in ${UBOOT_CONFIG};do
-                j=$(expr $j + 1)
-                [ $j -lt $i ] && continue
-                c="$(echo "$config" | sed s/_config/_defconfig/)"
-                cp -v "${WORKDIR}/u-boot-cfg.${SOC_PREFIX}" "${S}/configs/${c}"
-                if [ "${SOC_FAMILY}" != "${SOC_PREFIX}" ];then
-                    bbnote "Appending 'u-boot-cfg.${SOC_FAMILY}' to 'configs/${c}'"
-                    cat "${WORKDIR}/u-boot-cfg.${SOC_FAMILY}" >> "${S}/configs/${c}"
-                fi
-                bbnote "Appending 'u-boot-cfg.${MACHINE}' to 'configs/${c}'"
-                cat "${WORKDIR}/u-boot-cfg.${MACHINE}" >> "${S}/configs/${c}"
-                if [ -s "${WORKDIR}/u-boot-cfg.${type}" ];then
-                    bbnote "Appending '$type' specific config to '${S}/configs/${c}'"
-                    cat "${WORKDIR}/u-boot-cfg.${type}" >> "${S}/configs/${c}"
-                fi
-                for feature in ${UBOOT_FEATURES};do
-                    bbnote "Appending '$feature' specific config to '${S}/configs/${c}'"
-                    cat "${WORKDIR}/${feature}.cfg" >> "${S}/configs/${c}"
-                done
-                oe_runmake -C ${S} O=${B}/${config} ${c}
-                break
-            done
-            unset j
-        done
-        unset i
-    else
-        c="${MACHINE}_defconfig"
-        bbnote "Copying 'u-boot-cfg.${SOC_PREFIX}' to 'configs/${c}'"
-        cp "${WORKDIR}/u-boot-cfg.${SOC_PREFIX}" "${S}/configs/${c}"
-        if [ "${SOC_FAMILY}" != "${SOC_PREFIX}" ];then
-            bbnote "Appending 'u-boot-cfg.${SOC_FAMILY}' to 'configs/${c}'"
-            cat "${WORKDIR}/u-boot-cfg.${SOC_FAMILY}" >> "${S}/configs/${c}"
-        fi
-        bbnote "Appending 'u-boot-cfg.${MACHINE}' to 'configs/${c}'"
-        cat "${WORKDIR}/u-boot-cfg.${MACHINE}" >> "${S}/configs/${c}"
-        oe_runmake -C ${S} O=${B} ${MACHINE}_defconfig
-    fi
-
-    tmpfile="`mktemp cfg-XXXXXX.tmp`"
-    if [ -z "$tmpfile" ];then
-        bbfatal "Failed to create tmpfile"
-    fi
-    bbnote "UBOOT_DTB_NAME='${UBOOT_DTB_NAME}'"
-    cat <<EOF >> "$tmpfile"
-CONFIG_DEFAULT_DEVICE_TREE="${UBOOT_DTB_NAME}"
-EOF
-    grep -q "${UBOOT_DTB_NAME}\.dtb" ${S}/arch/arm/dts/Makefile || \
-            sed -i '/^targets /i\
-dtb-y += ${UBOOT_DTB_NAME}.dtb\
-' ${S}/arch/arm/dts/Makefile
-
-    bbnote "UBOOT_ENV_FILE='${UBOOT_ENV_FILE}'"
-    if [ -n "${UBOOT_ENV_FILE}" ];then
-        cat <<EOF >> "$tmpfile"
-CONFIG_USE_DEFAULT_ENV_FILE=y
-CONFIG_DEFAULT_ENV_FILE="board/\$(VENDOR)/\$(BOARD)/${UBOOT_ENV_FILE}.env"
-EOF
-    else
-        echo "# CONFIG_USE_DEFAULT_ENV_FILE is not set" >> "$tmpfile"
-    fi
-
-    if [ -n "${UBOOT_CONFIG}" ];then
-        for config in ${UBOOT_MACHINE};do
-            c="$(echo "$config" | sed s/_config/_defconfig/)"
-            merge_config.sh -m -r -O "${c}" "${c}/.config" "$tmpfile"
-            oe_runmake -C ${c} olddefconfig
-            rc=0
-            missing_vals="$(grep '^CONFIG_.*=$' ${c}/.config)" || rc=$?
-            if [ $rc -gt 1 ];then
-                bbfatal "Failed to read ${c}/.config"
-            fi
-            if [ -n "$missing_vals" ];then
-                bberror "The following config variables have missing values:"
-                for var in $missing_vals;do
-                    bberror "$var"
-                done
-                bbfatal "${c}/.config is incomplete"
-            fi
-        done
-    else
-        merge_config.sh -m -r -O "${B}" "${B}/.config" "$tmpfile"
-        oe_runmake -C "${B}" olddefconfig
-        rc=0
-        missing_vals="$(grep '^CONFIG_.*=$' ${B}/.config)" || rc=$?
-        if [ $rc -gt 1 ];then
-            bbfatal "Failed to read ${B}/.config"
-        fi
-        if [ -n "$missing_vals" ];then
-            bberror "The following config variables have missing values:"
-            for var in $missing_vals;do
-                bberror "$var"
-            done
-            bbfatal ".config is incomplete"
-        fi
-    fi
-    rm -vf "$tmpfile"
-
-    if ${@ bb.utils.contains('DISTRO_FEATURES', 'u-boot-fw-utils', "true", "false", d)};then
-        env_size=$(sed -n '/^CONFIG_ENV_SIZE=/{s/^.*=//;p}' ${c}/.config)
-        env_offset=$(sed -n '/^CONFIG_ENV_OFFSET=/{s/^.*=//;p}' ${c}/.config)
-        printf "%s\t0x%08x\t0x%08x\n" \
-            "${KARO_FW_ENV_DEV}" "$env_offset" "$env_size" > ${WORKDIR}/fw_env.config  
-    fi
-}
-addtask do_configure before do_devshell
-
-do_savedefconfig() {
-    if [ -n "${UBOOT_CONFIG}" ];then
-        for config in ${UBOOT_MACHINE}; do
-            bbplain "Saving ${config} defconfig to:\n${B}/${config}/defconfig"
-            oe_runmake -C ${B}/${config} savedefconfig
-        done
-    else
-        bbplain "Saving ${config} defconfig to:\n${B}/defconfig"
-        oe_runmake -C ${B} savedefconfig
-    fi
-}
-do_savedefconfig[nostamp] = "1"
-addtask savedefconfig after do_configure
-
-# Helper function for do_check_config task
-check_config() {
+# Verify that a config fragment is accepted by kconfig
+karo_check_config() {
     local src="$1"
     local cfg="$2"
     fgrep -f "$src" "${cfg}/.config" || true
@@ -263,24 +137,24 @@ do_check_config() {
                 break
             done
             oe_runmake -C ${c} olddefconfig
-            check_config "${WORKDIR}/u-boot-cfg.${SOC_PREFIX}" "${c}"
+            karo_check_config "${WORKDIR}/u-boot-cfg.${SOC_PREFIX}" "${c}"
             if [ "${SOC_FAMILY}" != "${SOC_PREFIX}" ];then
-                check_config "${WORKDIR}/u-boot-cfg.${SOC_FAMILY}" "${c}"
+                karo_check_config "${WORKDIR}/u-boot-cfg.${SOC_FAMILY}" "${c}"
             fi
-            check_config "${WORKDIR}/u-boot-cfg.${MACHINE}" "${c}"
-            check_config "${WORKDIR}/u-boot-cfg.${type}" "${c}"
+            karo_check_config "${WORKDIR}/u-boot-cfg.${MACHINE}" "${c}"
+            karo_check_config "${WORKDIR}/u-boot-cfg.${type}" "${c}"
             for feature in ${UBOOT_FEATURES} ${MACHINE_FEATURES};do
                 [ -s "${WORKDIR}/${feature}.cfg" ] || continue
                 bbnote "Appending '$feature' specific config to '$(basename "${c}")/.config'"
                 merge_config.sh -m -r -O "${c}" "${c}/.config" "${WORKDIR}/${feature}.cfg"
                 oe_runmake -C ${c} olddefconfig
-                check_config "${WORKDIR}/${feature}.cfg" "${c}"
+                karo_check_config "${WORKDIR}/${feature}.cfg" "${c}"
             done
-            check_config "${WORKDIR}/u-boot-cfg.${SOC_PREFIX}" "${c}"
+            karo_check_config "${WORKDIR}/u-boot-cfg.${SOC_PREFIX}" "${c}"
             if [ "${SOC_FAMILY}" != "${SOC_PREFIX}" ];then
-                check_config "${WORKDIR}/u-boot-cfg.${SOC_FAMILY}" "${c}"
+                karo_check_config "${WORKDIR}/u-boot-cfg.${SOC_FAMILY}" "${c}"
             fi
-            check_config "${WORKDIR}/u-boot-cfg.${MACHINE}" "${c}"
+            karo_check_config "${WORKDIR}/u-boot-cfg.${MACHINE}" "${c}"
 
             # restore the original config
             cp -v "${c}/defconfig" "${c}/.config"
@@ -294,11 +168,18 @@ do_check_config() {
         fi
         merge_config.sh -m -r -O "${B}" "${B}/.config" "${WORKDIR}/u-boot-cfg.${MACHINE}"
         oe_runmake -C ${B} olddefconfig
-        check_config "${WORKDIR}/u-boot-cfg.${SOC_PREFIX}" "${B}"
+        karo_check_config "${WORKDIR}/u-boot-cfg.${SOC_PREFIX}" "${B}"
         if [ "${SOC_FAMILY}" != "${SOC_PREFIX}" ];then
-            check_config "${WORKDIR}/u-boot-cfg.${SOC_FAMILY}" "${B}"
+            karo_check_config "${WORKDIR}/u-boot-cfg.${SOC_FAMILY}" "${B}"
         fi
-        check_config "${WORKDIR}/u-boot-cfg.${MACHINE}" "${B}"
+        karo_check_config "${WORKDIR}/u-boot-cfg.${MACHINE}" "${B}"
+        for feature in ${UBOOT_FEATURES} ${MACHINE_FEATURES};do
+            [ -s "${WORKDIR}/${feature}.cfg" ] || continue
+            bbnote "Appending '$feature' specific config to '$(basename "${c}")/.config'"
+            merge_config.sh -m -r -O "${c}" "${c}/.config" "${WORKDIR}/${feature}.cfg"
+            oe_runmake -C ${c} olddefconfig
+            karo_check_config "${WORKDIR}/${feature}.cfg" "${c}"
+        done
 
         # restore the original config
         cp -v "${B}/defconfig" "${B}/.config"
@@ -308,23 +189,50 @@ do_check_config() {
 addtask do_check_config after do_savedefconfig
 do_check_config[nostamp] = "1"
 
-do_install() {
-    if [ -n "${UBOOT_INITIAL_ENV}" ];then
-        for config in ${UBOOT_MACHINE};do
-            for type in ${UBOOT_CONFIG};do
-                install -D -m 644 ${B}/${config}/u-boot-initial-env-${type} ${D}/${sysconfdir}/${UBOOT_INITIAL_ENV}
-                break
-            done
-            break
+do_savedefconfig() {
+    if [ -n "${UBOOT_CONFIG}" ];then
+        for config in ${UBOOT_MACHINE}; do
+            bbplain "Saving ${config} defconfig to:\n${B}/${config}/defconfig"
+            oe_runmake -C ${B}/${config} savedefconfig
         done
+    else
+        bbplain "Saving defconfig to:\n${B}/defconfig"
+        oe_runmake -C ${B} savedefconfig
     fi
 }
 
-do_deploy:append() {
-    if ${@ bb.utils.contains('DISTRO_FEATURES', 'u-boot-fw-utils', "true", "false", d)};then
-        install -vD "${WORKDIR}/fw_env.config" u-boot/fw_env.config
+do_updatedefconfig() {
+    if [ -n "${KARO_BASEBOARD}" ];then
+        mach="${MACHINE}-${KARO_BASEBOARD}"
+    else
+        mach="${MACHINE}"
+    fi
+    if [ -n "${UBOOT_CONFIG}" ];then
+        i=0
+        for config in ${UBOOT_MACHINE};do
+            i=$(expr $i + 1)
+            j=0
+            for type in ${UBOOT_CONFIG};do
+                j=$(expr $j + 1)
+                [ $j = $i ] || continue
+                if [ "$type" = "default" ];then
+                    bbplain "Saving defconfig to:\n${S}/configs/${mach}_${type}_defconfig"
+                    install -v "${B}/${config}/defconfig" "${S}/configs/${mach}_${type}_defconfig"
+                else
+                    bbplain "Saving defconfig to:\n${S}/configs/${mach}_${type}_defconfig"
+                    install -v "${B}/${config}/defconfig" "${S}/configs/${mach}_${type}_defconfig"
+                fi
+                break
+            done
+            unset j
+        done
+        unset i
+    else
+        bbplain "Saving defconfig to:\n${S}/configs/${mach}_defconfig"
+        install -v "${B}/defconfig" "${S}/configs/${mach}_defconfig"
     fi
 }
+addtask do_updatedefconfig after do_savedefconfig
 
 python do_env_overlays() {
     import os
@@ -376,5 +284,3 @@ python do_env_overlays() {
 }
 addtask do_env_overlays before do_compile after do_configure
 do_env_overlays[vardeps] += "KARO_BASEBOARDS KARO_DTB_OVERLAYS"
-
-PACKAGE_ARCH = "${MACHINE_ARCH}"

@@ -56,5 +56,4 @@ do_deploy () {
     install -v "${D}/bl2_bp-${MACHINE}.bin" "${DEPLOYDIR}/${FIPTOOL_DIR}/bl2_bp-${MACHINE}.bin"
     install -v "${D}/bl31-${MACHINE}.bin" ${DEPLOYDIR}/${FIPTOOL_DIR}/bl31-${MACHINE}.bin
 }
-
 addtask deploy before do_build after do_install

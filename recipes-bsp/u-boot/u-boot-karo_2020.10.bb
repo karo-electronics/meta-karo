@@ -17,7 +17,7 @@ UBOOT_BOARD_DIR = "board/karo/txrz"
 
 require u-boot-karo.inc
 
-do_deploy() {
+do_deploy:append() {
     # Create fip.bin
     install -v -d "${DEPLOYDIR}/${FIPTOOL_DIR}"
     if [ -n "${UBOOT_CONFIG}" ];then
@@ -41,7 +41,6 @@ do_deploy() {
         fiptool create --align 16 --soc-fw "${DEPLOY_DIR_IMAGE}/${FIPTOOL_DIR}/bl31-${MACHINE}.bin" \
             --nt-fw "${B}/u-boot.bin" "${DEPLOYDIR}/${FIPTOOL_DIR}/fip-${MACHINE}.bin"
     fi
-    karo_deploy_fw_env
 }
 
 COMPATIBLE_MACHINE = "(txrz-.*|qsrz-.*)"
