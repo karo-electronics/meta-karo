@@ -86,7 +86,6 @@ do_deploy:stm32mp1() {
 }
 
 do_deploy:stm32mp2() {
-set -x
     dt=${TF_A_DEVICETREE}
     # Create fip images
     i=0
@@ -103,7 +102,7 @@ set -x
                 fiptool create \
                     --nt-fw ${B}/${config}/u-boot-nodtb.bin \
                     --hw-config ${B}/${config}/u-boot.dtb \
-		    --ddr-fw ${DEPLOY_DIR_IMAGE}/${FIPTOOL_DIR}/ddr_pmu-${OPTEE_CONF}.bin \
+		            --ddr-fw ${DEPLOY_DIR_IMAGE}/${FIPTOOL_DIR}/ddr_pmu-${OPTEE_CONF}.bin \
                     --soc-fw ${DEPLOY_DIR_IMAGE}/${FIPTOOL_DIR}/${cfg}/bl31-${MACHINE}.bin \
                     --soc-fw-config ${DEPLOY_DIR_IMAGE}/${FIPTOOL_DIR}/${cfg}/${dt}-bl31.dtb \
                     --fw-config ${DEPLOY_DIR_IMAGE}/${FIPTOOL_DIR}/${cfg}/${dt}-fw-config.dtb \
@@ -127,6 +126,7 @@ EOF
         ${B}/${config}/tools/mkimage -C none -A arm -T script -d ${DEPLOYDIR}/fastboot.cmd ${DEPLOYDIR}/fastboot.img
         break
     done
+    karo_deploy_fw_env
 }
 
 COMPATIBLE_MACHINE = "(txmp-.*|qsmp-.*)"

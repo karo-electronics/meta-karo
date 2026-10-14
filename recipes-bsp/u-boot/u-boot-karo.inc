@@ -20,6 +20,8 @@ SIGN_PUB_KEY_HASH ?= ""
 SIGN_ENABLE ?= "0"
 SIGN_TOOL ?= ""
 
+KARO_FW_ENV_DEV ?= "/dev/mmcblk0boot0"
+
 KARO_UBOOT_SRC ?= "${UBOOT_SRC_DEFAULT}"
 KARO_UBOOT_BRANCH ?= "${UBOOT_BRANCH_DEFAULT}"
 KARO_UBOOT_REV ?= "${UBOOT_REV_DEFAULT}"
@@ -62,6 +64,18 @@ SRC_URI:append = " file://u-boot-cfg.${SOC_FAMILY}"
 SRC_URI:append = " file://u-boot-cfg.${MACHINE}"
 SRC_URI:append = "${@ "".join(map(lambda f: " file://u-boot-cfg.%s" % f, d.getVar('UBOOT_CONFIG').split()))}"
 SRC_URI:append = "${@ "".join(map(lambda f: " file://%s.cfg" % f, d.getVar('UBOOT_FEATURES').split()))}"
+
+def get_tfa_configs(d):
+    cfg = ()
+    for type in d.getVar('UBOOT_CONFIG').split():
+        tfa_cfg = d.getVarFlag('TF_A_CONFIG', type, True)
+        if tfa_cfg == None:
+            bb.debug(2, "TF_A_CONFIG[%s] is not defined" % type)
+            tfa_cfg = type
+        bb.debug(2, "TF_A_CONFIG[%s]='%s'" % (type, tfa_cfg))
+        cfg += (tfa_cfg,)
+    return " ".join(cfg)
+TF_A_CONFIGS = "${@ get_tfa_configs(d)}"
 
 EXTRA_OEMAKE:append = " V=0"
 
@@ -170,6 +184,13 @@ EOF
         fi
     fi
     rm -vf "$tmpfile"
+
+    if ${@ bb.utils.contains('DISTRO_FEATURES', 'u-boot-fw-utils', "true", "false", d)};then
+        env_size=$(sed -n '/^CONFIG_ENV_SIZE=/{s/^.*=//;p}' ${c}/.config)
+        env_offset=$(sed -n '/^CONFIG_ENV_OFFSET=/{s/^.*=//;p}' ${c}/.config)
+        printf "%s\t0x%08x\t0x%08x\n" \
+            "${KARO_FW_ENV_DEV}" "$env_offset" "$env_size" > ${WORKDIR}/fw_env.config  
+    fi
 }
 addtask do_configure before do_devshell
 
@@ -287,19 +308,6 @@ do_check_config() {
 addtask do_check_config after do_savedefconfig
 do_check_config[nostamp] = "1"
 
-def get_tfa_configs(d):
-    cfg = ()
-    for type in d.getVar('UBOOT_CONFIG').split():
-        tfa_cfg = d.getVarFlag('TF_A_CONFIG', type, True)
-        if tfa_cfg == None:
-            bb.debug(2, "TF_A_CONFIG[%s] is not defined" % type)
-            tfa_cfg = type
-        bb.debug(2, "TF_A_CONFIG[%s]='%s'" % (type, tfa_cfg))
-        cfg += (tfa_cfg,)
-    return " ".join(cfg)
-
-TF_A_CONFIGS = "${@ get_tfa_configs(d)}"
-
 do_install() {
     if [ -n "${UBOOT_INITIAL_ENV}" ];then
         for config in ${UBOOT_MACHINE};do
@@ -309,6 +317,12 @@ do_install() {
             done
             break
         done
+    fi
+}
+
+do_deploy:append() {
+    if ${@ bb.utils.contains('DISTRO_FEATURES', 'u-boot-fw-utils', "true", "false", d)};then
+        install -vD "${WORKDIR}/fw_env.config" u-boot/fw_env.config
     fi
 }
 
