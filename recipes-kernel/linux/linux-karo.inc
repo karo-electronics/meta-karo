@@ -30,6 +30,12 @@ SRC_URI:append = "${@ "".join(map(lambda f: " file://dts%s/includes/%s-%s.dtsi;s
                   (("/" + d.getVar('DTB_VENDOR_DIR') if d.getVar('DTB_VENDOR_DIR') != "" else ""), d.getVar('SOC_PREFIX'), f), \
 		  d.getVar('DTB_OVERLAY_INCLUDES').split()))}"
 
+SRC_URI:append = " file://${KBUILD_DEFCONFIG}"
+
+SRC_URI:append = " \
+    ${@ "".join(map(lambda f: " file://" + f, "${KERNEL_FEATURES}".split()))} \
+"
+
 # We need to pass it as param since kernel might support more then one
 # machine, with different entry points
 KERNEL_EXTRA_ARGS:stm32mpcommon += "LOADADDR=${UBOOT_ENTRYPOINT}"

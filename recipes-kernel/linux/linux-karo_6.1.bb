@@ -15,12 +15,6 @@ CVE_VERSION = "6.1.141"
 
 SPDX_INCLUDE_KERNEL_CONFIG = "1"
 
-SRC_URI:append = " file://${KBUILD_DEFCONFIG}"
-
-SRC_URI:append = " \
-    ${@ "".join(map(lambda f: " file://" + f, "${KERNEL_FEATURES}".split()))} \
-"
-
 KBUILD_DEFCONFIG ?= "defconfig"
 
 KERNEL_FEATURES:append = "${@bb.utils.contains('MACHINE_FEATURES',"extmod"," extmod.cfg","",d)}"

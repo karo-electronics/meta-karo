@@ -15,12 +15,6 @@ CVE_VERSION = "6.6.116"
 
 SPDX_INCLUDE_KERNEL_CONFIG = "1"
 
-SRC_URI:append = " file://${KBUILD_DEFCONFIG}"
-
-SRC_URI:append = " \
-    ${@ "".join(map(lambda f: " file://" + f, "${KERNEL_FEATURES}".split()))} \
-"
-
 KBUILD_DEFCONFIG ?= "defconfig"
 
 KERNEL_FEATURES:append:stm32mp13 = " stm32mp13.cfg"
