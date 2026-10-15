@@ -65,18 +65,6 @@ SRC_URI:append = " file://u-boot-cfg.${MACHINE}"
 SRC_URI:append = "${@ "".join(map(lambda f: " file://u-boot-cfg.%s" % f, d.getVar('UBOOT_CONFIG').split()))}"
 SRC_URI:append = "${@ "".join(map(lambda f: " file://%s.cfg" % f, d.getVar('UBOOT_FEATURES').split()))}"
 
-def get_tfa_configs(d):
-    cfg = ()
-    for type in d.getVar('UBOOT_CONFIG').split():
-        tfa_cfg = d.getVarFlag('TF_A_CONFIG', type, True)
-        if tfa_cfg == None:
-            bb.debug(2, "TF_A_CONFIG[%s] is not defined" % type)
-            tfa_cfg = type
-        bb.debug(2, "TF_A_CONFIG[%s]='%s'" % (type, tfa_cfg))
-        cfg += (tfa_cfg,)
-    return " ".join(cfg)
-TF_A_CONFIGS = "${@ get_tfa_configs(d)}"
-
 EXTRA_OEMAKE:append = " V=0"
 
 do_deploy[depends] += "virtual/trusted-firmware-a:do_deploy"

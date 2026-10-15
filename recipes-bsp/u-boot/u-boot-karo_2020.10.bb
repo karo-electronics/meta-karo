@@ -17,30 +17,25 @@ UBOOT_BOARD_DIR = "board/karo/txrz"
 
 require u-boot-karo.inc
 
-do_deploy:append() {
-    # Create fip.bin
-    install -v -d "${DEPLOYDIR}/${FIPTOOL_DIR}"
-    if [ -n "${UBOOT_CONFIG}" ];then
-        i=0
-        for config in ${UBOOT_MACHINE};do
-            i=$(expr $i + 1)
-            j=0
-            for type in ${UBOOT_CONFIG};do
-                j=$(expr $j + 1)
-                [ $j -lt $i ] && continue
-                fiptool create --align 16 \
-                    --soc-fw "${DEPLOY_DIR_IMAGE}/${FIPTOOL_DIR}/bl31-${MACHINE}.bin" \
-                    --nt-fw "${B}/${config}/u-boot-${type}.bin" "${DEPLOYDIR}/${FIPTOOL_DIR}/fip-${MACHINE}-${type}.bin"
-                if [ $i = 1 ];then
-                    ln -s ${FIPTOOL_DIR}/fip-${MACHINE}-${type}.bin "${DEPLOYDIR}/fip-${MACHINE}.bin"
-                fi
-                break
-            done
-        done
-    else
-        fiptool create --align 16 --soc-fw "${DEPLOY_DIR_IMAGE}/${FIPTOOL_DIR}/bl31-${MACHINE}.bin" \
-            --nt-fw "${B}/u-boot.bin" "${DEPLOYDIR}/${FIPTOOL_DIR}/fip-${MACHINE}.bin"
+do_deploy:prepend() {
+    install -d "${DEPLOYDIR}/${FIPTOOL_DIR}"
+}
+
+uboot_deploy_config() {
+    config=$1
+    type=$2
+
+    fiptool create --align 16 \
+        --soc-fw "${DEPLOY_DIR_IMAGE}/${FIPTOOL_DIR}/bl31-${MACHINE}.bin" \
+        --nt-fw "${B}/${config}/u-boot-${type}.bin" "${DEPLOYDIR}/${FIPTOOL_DIR}/fip-${MACHINE}-${type}.bin"
+    if [ "$type" = "generic" ];then
+        ln -s ${FIPTOOL_DIR}/fip-${MACHINE}-${type}.bin "${DEPLOYDIR}/fip-${MACHINE}.bin"
     fi
+}
+
+uboot_deploy () {
+    fiptool create --align 16 --soc-fw "${DEPLOY_DIR_IMAGE}/${FIPTOOL_DIR}/bl31-${MACHINE}.bin" \
+        --nt-fw "${B}/u-boot.bin" "${DEPLOYDIR}/${FIPTOOL_DIR}/fip-${MACHINE}.bin"
 }
 
 COMPATIBLE_MACHINE = "(txrz-.*|qsrz-.*)"
