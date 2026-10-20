@@ -10,6 +10,13 @@ MACHINE_FEATURES:append = " emmc"
 MACHINE_FEATURES:append = " optee"
 MACHINE_FEATURES:append = " gpu"
 
+# GCNano GPU kernel module (out-of-tree, so not covered by 'kernel-modules').
+# The matching GPU userland libraries are selected by the distro
+# (gpu_vivante.inc) and installed by karo-image.inc.
+MACHINE_EXTRA_RRECOMMENDS:append = " \
+    ${@bb.utils.contains('MACHINE_FEATURES', 'gpu', 'gcnano-driver-stm32mp', '', d)} \
+"
+
 UBOOT_CONFIG ??= "${@ "optee" if 'optee' in d.getVar('MACHINE_FEATURES').split() else "trusted"} mfg noenv"
 
 UBOOT_ENTRYPOINT = "0xc4000000"
