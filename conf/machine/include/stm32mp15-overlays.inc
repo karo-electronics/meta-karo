@@ -62,11 +62,6 @@ KARO_BASEBOARDS:append:qsmp-1570 ?= "\
         qsglyn1 \
 "
 
-KARO_BASEBOARDS:qsmp-1510 ?= "\
-        qsbase1 \
-        qsbase4 \
-"
-
 # baseboard DTB specific overlays
 KARO_DTB_OVERLAYS[mb7] = " \
         ${@ mach_overlay(d, "karo-copro", dist="copro")} \
