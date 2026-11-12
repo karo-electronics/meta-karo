@@ -8,7 +8,7 @@ LIC_FILES_CHKSUM = "file://COPYING;md5=6bc538ed5bd9a7fc9398086aedcd7e46"
 
 KERNEL_SRC_DEFAULT = "git://github.com/karo-electronics/karo-tx-linux.git;protocol=https"
 KERNEL_BRANCH_DEFAULT = "linux-stm32mp-v6.6-karo"
-KERNEL_REV_DEFAULT = "5d05fd35e52b4007bc904b8039a5900dce9ca098"
+KERNEL_REV_DEFAULT = "e17a75493a74c290084a0e881f78976b67b10284"
 
 CVE_PRODUCT = "linux:linux_kernel"
 CVE_VERSION = "6.6.116"

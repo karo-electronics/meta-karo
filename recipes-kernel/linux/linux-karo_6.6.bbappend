@@ -2,9 +2,6 @@ FILESEXTRAPATHS:prepend := "${THISDIR}/${BP}/patches:"
 
 SRC_URI:append = " \
     file://karo-spidev-test.patch \
-    file://raspi-display.patch \
-    file://usart-sysrq-bugfix.patch \
-    file://stm32mp-kconfig-bugfixes.patch \
 "
 
 SRC_URI:append = " \
