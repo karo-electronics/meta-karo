@@ -19,7 +19,7 @@
 		serial0 = &scif0;
 		serial1 = &scif1;
 		serial2 = &scif2;
-		usb-otg = &usb2_phy0;
+		usbotg = &usb2_phy0;
 		usb-host = &usb2_phy1;
 	};
 
@@ -229,7 +229,6 @@
 	pinctrl-0 = <&ssi0_pins>;
 };
 
-// usb-otg
 &usb2_phy0 {
 	pinctrl-names = "default";
 	pinctrl-0 = <&usb0_pins>;
