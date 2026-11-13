@@ -6,7 +6,7 @@ PN = "u-boot-karo"
 
 UBOOT_SRC_DEFAULT = "git://github.com/karo-electronics/karo-tx-uboot.git;protocol=https"
 UBOOT_BRANCH_DEFAULT = "karo-txrz"
-UBOOT_REV_DEFAULT = "544076886d838ac33348f1afe2fcc35468e335e4"
+UBOOT_REV_DEFAULT = "2f91829814d7ccc82907cd203064eb6b6575d209"
 
 CVE_PRODUCT = "denx:u-boot"
 CVE_VERSION = "2020.10"

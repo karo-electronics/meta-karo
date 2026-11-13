@@ -6,7 +6,7 @@ PN = "u-boot-karo"
 
 UBOOT_SRC_DEFAULT = "git://github.com/karo-electronics/karo-tx-uboot.git;protocol=https"
 UBOOT_BRANCH_DEFAULT = "karo-stm32mp2-v2022.10"
-UBOOT_REV_DEFAULT = "1e22c1fdf2f42c8a34747a0de7ae5e36eda8ef0e"
+UBOOT_REV_DEFAULT = "35b575c45d449717c37bf4a769c79defa18cffe7"
 
 CVE_PRODUCT = "denx:u-boot"
 CVE_VERSION = "2022.10"
