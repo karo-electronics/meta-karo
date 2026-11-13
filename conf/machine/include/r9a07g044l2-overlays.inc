@@ -12,7 +12,6 @@ DTB_OVERLAY_INCLUDES ?= " \
 
 DTB_OVERLAYS:append:rzg2 = " \
     karo-copro \
-    karo-otg-host \
     karo-led \
     karo-sdcard \
     karo-sdcard-cd \

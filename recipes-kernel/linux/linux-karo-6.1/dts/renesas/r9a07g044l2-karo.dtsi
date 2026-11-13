@@ -19,8 +19,7 @@
 		serial0 = &scif0;
 		serial1 = &scif1;
 		serial2 = &scif2;
-		usbotg = &usb2_phy0;
-		usb-host = &usb2_phy1;
+		usbotg = &hsusb;
 	};
 
 	chosen {
@@ -121,7 +120,7 @@
 };
 
 &ehci0 {
-	status = "okay";
+	status = "disabled";
 };
 
 &ehci1 {
@@ -169,7 +168,7 @@
 };
 
 &ohci0 {
-	status = "okay";
+	status = "disabled";
 };
 
 &ohci1 {
