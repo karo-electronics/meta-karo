@@ -20,7 +20,7 @@
 #include "stm32mp235.dtsi"
 #include "stm32mp23xc.dtsi"
 #include "stm32mp235c-qsmp-2030-rcc.dtsi"
-#include "stm32mp23-karo-resmem.dtsi"
+#include "stm32mp235c-qsmp-2030-resmem.dtsi"
 #include "stm32mp235c-qsmp-2030-rif.dtsi"
 #include "stm32mp25xxak-pinctrl.dtsi"
 

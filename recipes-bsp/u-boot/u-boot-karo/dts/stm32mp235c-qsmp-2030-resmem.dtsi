@@ -1,6 +1,6 @@
-// SPDX-License-Identifier: (GPL-2.0-or-later OR BSD-2-Clause)
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-3-Clause)
 /*
- * Copyright (C) 2024, STMicroelectronics - All Rights Reserved
+ * Copyright (C) 2026, STMicroelectronics - All Rights Reserved
  * Author: STM32CubeMX code generation for STMicroelectronics.
  */
 
@@ -9,7 +9,9 @@
  */
 
  / {
-	reserved-memory {
+
+	reserved-memory{
+
 		#address-cells = <2>;
 		#size-cells = <2>;
 		ranges;
@@ -137,18 +139,18 @@
 			no-map;
 		};
 
-		gpu_reserved: gpu-reserved@ba800000 {
-			reg = <0x0 0xba800000 0x0 0x4000000>;
+		gpu_reserved: gpu-reserved@9a800000 {
+			reg = <0x0 0x9a800000 0x0 0x4000000>;
 			no-map;
 		};
 
-		ltdc_sec_layer: ltdc-sec-layer@be800000 {
-			reg = <0x0 0xbe800000 0x0 0x800000>;
+		ltdc_sec_layer: ltdc-sec-layer@9e800000 {
+			reg = <0x0 0x9e800000 0x0 0x800000>;
 			no-map;
 		};
 
-		ltdc_sec_rotation: ltdc-sec-rotation@bf000000 {
-			reg = <0x0 0xbf000000 0x0 0x1000000>;
+		ltdc_sec_rotation: ltdc-sec-rotation@9f000000 {
+			reg = <0x0 0x9f000000 0x0 0x1000000>;
 			no-map;
 		};
 

@@ -9,7 +9,7 @@
 #include <dt-bindings/interrupt-controller/irq.h>
 #include <dt-bindings/pinctrl/stm32-pinfunc.h>
 #include <dt-bindings/regulator/nxp,pca9450-regulator.h>
-#include "stm32mp23-karo-resmem.dtsi"
+#include "stm32mp235c-qsmp-2030-resmem.dtsi"
 #include "stm32mp235.dtsi"
 #include "stm32mp23xc.dtsi"
 #include "stm32mp25xxal-pinctrl.dtsi"

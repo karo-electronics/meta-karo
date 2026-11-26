@@ -17,6 +17,7 @@ SRC_URI:append = " \
     file://dts/stm32mp23-karo-resmem.dtsi;subdir=git/core/arch/arm/ \
     file://dts/stm32mp235c-qsmp-2350-rcc.dtsi;subdir=git/core/arch/arm/ \
     file://dts/stm32mp235c-qsmp-2350-rif.dtsi;subdir=git/core/arch/arm/ \
+    file://dts/stm32mp235c-qsmp-2030-resmem.dtsi;subdir=git/core/arch/arm/ \
     file://dts/stm32mp235c-qsmp-2030-rcc.dtsi;subdir=git/core/arch/arm/ \
     file://dts/stm32mp235c-qsmp-2030-rif.dtsi;subdir=git/core/arch/arm/ \
     file://dts/stm32mp25-karo-resmem.dtsi;subdir=git/core/arch/arm/ \

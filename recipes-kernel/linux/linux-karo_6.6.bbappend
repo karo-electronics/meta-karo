@@ -23,4 +23,5 @@ SRC_URI:append = " \
     file://dts/st/stm32mp157c-txmp-scmi.dtsi;subdir=git/${KERNEL_OUTPUT_DIR} \
     file://dts/st/stm32mp23-karo-resmem.dtsi;subdir=git/${KERNEL_OUTPUT_DIR} \
     file://dts/st/stm32mp25-karo-resmem.dtsi;subdir=git/${KERNEL_OUTPUT_DIR} \
+    file://dts/st/stm32mp235c-qsmp-2030-resmem.dtsi;subdir=git/${KERNEL_OUTPUT_DIR} \
 "
