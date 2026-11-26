@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-3-Clause)
+/*
+ * Copyright (C) 2026 Marcel Mertens <MM@KARO-electronics.de>
+ */
+
+/dts-v1/;
+
+/plugin/;
+
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/interrupt-controller/arm-gic.h>
+#include "includes/stm32mp23-karo-ft5x06.dtsi"
+
+&{/chosen} {
+	overlays {
+		qsmp-ft5x06;
+	};
+};
+
+&touchpanel0 {
+	interrupt-parent = <&gpioh>;
+	interrupts = <3 IRQ_TYPE_EDGE_FALLING>;
+};

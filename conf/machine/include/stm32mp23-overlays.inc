@@ -7,6 +7,7 @@ DTB_OVERLAYS_generic ??= ""
 KARO_DTB_OVERLAYS ??= ""
 
 DTB_OVERLAY_INCLUDES ?= "\
+        karo-ft5x06 \
         karo-lcd-panel \
         karo-sound \
 "
@@ -26,6 +27,7 @@ DTB_OVERLAYS_generic:append:qsmp = " \
         qsmp-eth1-lan8710 \
         qsmp-eth2-lan8710 \
         qsmp-fdcan1 \
+        qsmp-ft5x06 \
         qsmp-lcd-panel \
         qsmp-lvds-panel \
         qsmp-qsbase5 \
@@ -47,6 +49,7 @@ KARO_DTB_OVERLAYS[qsbase1] = " \
         qsmp-lcd-panel \
         qsmp-eth1-ksz9031 \
         qsmp-fdcan1 \
+        qsmp-ft5x06 \
         qsmp-sdcard \
 "
 
