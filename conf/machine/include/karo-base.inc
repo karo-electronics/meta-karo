@@ -49,3 +49,5 @@ IMAGE_BOOT_FILES ?= " \
     ${KERNEL_IMAGETYPE} \
     ${@bb.utils.contains('KERNEL_IMAGETYPE', 'fitImage', '', '${@make_dtb_boot_files(d)}', d)} \
 "
+
+IMAGE_FSTYPES ?= "tar.zst"
