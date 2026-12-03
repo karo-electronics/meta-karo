@@ -11,13 +11,13 @@
 	phy-handle = <&phy0>;
 	phy-mode = "mii";
 	renesas,no-ether-link;
+	reset-gpios = <&pinctrl RZG2L_GPIO(28, 1) GPIO_ACTIVE_LOW>;
+	reset-delay-us = <25000>;
+	reset-post-delay-us = <300>;
 	status = "okay";
 
 	phy0: phy@0 {
 		reg = <0>;
-		reset-gpios = <&pinctrl RZG2L_GPIO(28, 1) GPIO_ACTIVE_LOW>;
-		reset-assert-us = <25000>;
-		reset-deassert-us = <100>;
 		interrupt-parent = <&pinctrl>;
 		interrupts = <RZG2L_GPIO(22, 1) IRQ_TYPE_EDGE_FALLING>;
 		smsc,disable-energy-detect;
