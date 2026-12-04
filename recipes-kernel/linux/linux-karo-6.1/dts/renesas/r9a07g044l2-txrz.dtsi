@@ -13,7 +13,7 @@
 	renesas,no-ether-link;
 	reset-gpios = <&pinctrl RZG2L_GPIO(28, 1) GPIO_ACTIVE_LOW>;
 	reset-delay-us = <25000>;
-	reset-post-delay-us = <300>;
+	reset-post-delay-us = <100>;
 	status = "okay";
 
 	phy0: phy@0 {
