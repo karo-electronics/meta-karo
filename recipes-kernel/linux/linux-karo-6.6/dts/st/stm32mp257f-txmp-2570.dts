@@ -71,17 +71,12 @@
 
 &eth1 {
 	pinctrl-names = "default", "sleep";
-	pinctrl-0 = <&eth1_mdio_pins>;
-	pinctrl-1 = <&eth1_mdio_sleep_pins>;
-	phy-mode = "rgmii-id";
-	st,eth-clk-sel;
-	snps,ext-systime;
+	pinctrl-0 = <&eth1_mdio_pins &eth1_rmii_pins>;
+	pinctrl-1 = <&eth1_mdio_sleep_pins &eth1_rmii_sleep_pins>;
+	phy-mode = "rmii";
+	phy-handle = <&eth1_phy0>;
+	st,eth-ref-clk-sel;
 	status = "okay";
-
-	fixed-link {
-		speed = <1000>;
-		full-duplex;
-	};
 
 	mdio {
 		compatible = "snps,dwmac-mdio";
@@ -93,10 +88,9 @@
 
 		eth1_phy0: ethernet-phy@0 {
 			reg = <0>;
-			clocks = <&rcc CK_KER_ETHSWREF>;
-			interrupt-parent = <&gpioa>;
-			interrupts = <12 IRQ_TYPE_EDGE_FALLING>;
-			smsc,disable-energy-detect;
+			clocks = <&rcc CK_KER_ETH1>;
+			assigned-clocks = <&rcc CK_KER_ETH1>;
+			assigned-clock-rates = <50000000>;
 		};
 	};
 };
